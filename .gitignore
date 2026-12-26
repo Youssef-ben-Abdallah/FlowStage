@@ -1,0 +1,29 @@
+target/
+.mvn/*
+!.mvn/wrapper/
+*.class
+*.jar
+*.war
+*.log
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# OS
+.DS_Store
+Thumbs.db
+
+.env
+.env.*
+node_modules/
+!.env.example
+/docs/
+/*.zip
+/README.md
+/ARCHITECTURE.md
+__pycache__/

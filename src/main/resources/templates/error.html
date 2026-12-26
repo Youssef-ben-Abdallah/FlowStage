@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Erreur</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="card form-card">
+        <div class="card-body">
+            <h1 th:text="${errorTitle != null ? errorTitle : 'Une erreur est survenue'}">Erreur</h1>
+            <p class="cell-sub" style="margin:10px 0 18px;"
+               th:text="${errorMessage != null ? errorMessage : 'La requête n’a pas pu aboutir.'}"></p>
+            <a class="btn btn-primary" th:href="@{/accueil}">Retour à l'accueil</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

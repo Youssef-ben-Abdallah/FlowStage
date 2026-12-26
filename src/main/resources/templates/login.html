@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion — IIT Stages</title>
+    <link rel="stylesheet" href="/css/ssr-styles.css">
+    <link rel="stylesheet" href="/css/portal.css">
+    <script defer src="/js/portal.js"></script>
+    <link rel="icon" href="/images/iit.svg">
+</head>
+<body>
+<div class="gateway" id="login-view">
+    <aside class="cover">
+        <div class="wordmark"><img src="/images/iit.svg" width="42" height="42" alt="">
+            <span>IIT Stages<small>Portail universitaire</small></span></div>
+        <h1>Votre stage,<br><em>étape par étape.</em></h1>
+        <p>Du premier rendez-vous à la validation finale, retrouvez tout votre suivi au même endroit.</p>
+    </aside>
+    <main class="entry">
+        <div>
+            <span class="eyebrow">ESPACE UNIVERSITAIRE</span>
+            <h2>Connexion</h2>
+            <p>Connectez-vous avec votre compte universitaire.</p>
+            <div th:if="${param.error}" role="alert" class="alert alert-danger">
+        Nom d'utilisateur ou mot de passe incorrect.
+    </div>
+    <div th:if="${param.logout}" role="alert" class="alert alert-info">
+        Vous avez été déconnecté avec succès.
+    </div>
+
+    
+            <form id="login-form" th:action="@{/login}" method="post">
+                <label for="username">Nom d’utilisateur</label>
+                <input id="username" autocomplete="username" name="username" placeholder="Votre identifiant IIT" required>
+                <label for="password">Mot de passe</label>
+                <div class="secret">
+                    <input id="password" type="password" name="password" autocomplete="current-password" placeholder="Votre mot de passe" required>
+                    <button type="button" aria-pressed="false">Afficher</button>
+                </div>
+                <button id="login-submit" class="btn btn-primary" type="submit">Se connecter</button>
+            </form>
+            <section th:if="${demo}" class="quick">
+                <h3>Accès de démonstration</h3>
+                <div>
+                    <button type="button" data-demo="admin" data-key="admin123"><b>AD</b>Administration</button>
+                    <button type="button" data-demo="ens1" data-key="ens123"><b>KB</b>Enseignant</button>
+                    <button type="button" data-demo="etu1" data-key="etu123"><b>YG</b>Étudiant</button>
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+</body>
+</html>

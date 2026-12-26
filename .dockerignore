@@ -1,0 +1,13 @@
+target/
+.idea/
+*.iml
+.git/
+.gitignore
+*.md
+*.log
+
+.env
+.env.*
+node_modules/
+docs/
+*.zip

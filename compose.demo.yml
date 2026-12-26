@@ -1,0 +1,10 @@
+services:
+  mysql-db:
+    volumes:
+      - mysql_demo_data:/var/lib/mysql
+  app:
+    environment:
+      APP_SEED_ENABLED: "true"
+      APP_DEMO_ENABLED: "true"
+volumes:
+  mysql_demo_data:

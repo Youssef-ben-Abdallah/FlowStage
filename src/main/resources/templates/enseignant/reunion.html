@@ -1,0 +1,20 @@
+<div xmlns:th="http://www.thymeleaf.org" th:fragment="champs(meeting)">
+    <div class="form-row">
+        <div class="form-group">
+            <label>Date et heure *</label>
+            <input type="datetime-local" name="dateReunion" required
+                   th:value="${meeting == null ? '' : #temporals.format(meeting.dateReunion, 'yyyy-MM-dd''T''HH:mm')}">
+        </div>
+        <div class="form-group">
+            <label>Statut</label>
+            <select name="statut" required>
+                <option th:each="st : ${statutsReunion}" th:value="${st}" th:text="${st}"
+                        th:selected="${meeting != null and meeting.statut == st}"></option>
+            </select>
+        </div>
+    </div>
+    <div class="form-group"><label>Ordre du jour *</label><input type="text" name="ordreDuJour" minlength="3" maxlength="300" required th:value="${meeting?.ordreDuJour}"></div>
+    <div class="form-group"><label>Lieu ou lien visio</label><input type="text" name="lieuOuLien" maxlength="200" th:value="${meeting?.lieuOuLien}"></div>
+    <div class="form-group"><label>Compte rendu</label><textarea name="compteRendu" maxlength="1000" th:text="${meeting?.compteRendu}"></textarea></div>
+    <button class="btn btn-primary" type="submit">Enregistrer la réunion</button>
+</div>

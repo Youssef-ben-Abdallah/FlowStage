@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Étudiants affectés</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="page-head">
+        <div>
+            <h1>Étudiants affectés</h1>
+            <p>Liste des étudiants dont vous assurez l'encadrement académique.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr><th>Matricule</th><th>Nom complet</th><th>Email</th><th>Téléphone</th><th>Filière / Niveau</th></tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(etudiants)}">
+                    <td colspan="5" class="empty">Aucun étudiant affecté</td>
+                </tr>
+                <tr th:each="e : ${etudiants}">
+                    <td><span class="badge badge-neutral" th:text="${e.matricule}"></span></td>
+                    <td class="cell-title" th:text="${e.prenom + ' ' + e.nom}"></td>
+                    <td th:text="${e.email}"></td>
+                    <td th:text="${e.telephone ?: '—'}"></td>
+                    <td th:text="${e.filiere + ' • ' + e.niveau}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

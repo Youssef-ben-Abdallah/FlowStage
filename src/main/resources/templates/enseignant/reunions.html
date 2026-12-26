@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Réunions de suivi</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="page-head">
+        <div>
+            <h1>Réunions de suivi</h1>
+            <p>Toutes les réunions planifiées et réalisées avec vos étudiants.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="empty" th:if="${#lists.isEmpty(reunions)}">Aucune réunion enregistrée</div>
+            <div class="item-list" th:unless="${#lists.isEmpty(reunions)}">
+                <div class="item-card" th:each="r : ${reunions}">
+                    <div>
+                        <strong th:text="${r.ordreDuJour}"></strong>
+                        <div class="cell-sub">
+                            Stage : <strong th:text="${r.stage.titre}"></strong> —
+                            <span th:text="${r.compteRendu ?: 'Compte rendu non renseigné'}"></span>
+                        </div>
+                        <div class="item-meta">
+                            <span class="badge" th:classappend="'badge-' + ${r.statut}" th:text="${r.statut}"></span>
+                            <span th:text="${#temporals.format(r.dateReunion, 'dd/MM/yyyy HH:mm')}"></span>
+                            <span th:text="${r.lieuOuLien}"></span>
+                                <button type="button" class="btn btn-secondary btn-sm" th:if="${r.statut.name() == 'PLANIFIEE'}"
+                                        th:attr="data-meeting=${r.id},data-date=${r.dateReunion},data-topic=${r.ordreDuJour},data-place=${r.lieuOuLien}">
+                                    Ajouter au calendrier
+                                </button>
+                        </div>
+                    </div>
+                    <a class="btn btn-secondary btn-sm" th:href="@{/enseignant/stages/{id}(id=${r.stage.id})}">Ouvrir stage</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

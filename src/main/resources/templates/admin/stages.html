@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Gestion des stages</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="page-head">
+        <div>
+            <h1>Stages &amp; affectations</h1>
+            <p>Consultez les dossiers et attribuez un encadrant à chaque stage.</p>
+        </div>
+        <a class="btn btn-primary" th:href="@{/admin/stages/form}">+ Nouveau stage</a>
+    </div>
+
+    <div class="card">
+        <form class="filter-bar" th:action="@{/admin/stages}" method="get">
+            <input type="text" name="motCle" placeholder="Titre, étudiant, entreprise..." th:value="${motCle}">
+            <select name="statut" data-submit>
+                <option value="">Tous les statuts</option>
+                <option th:each="st : ${statuts}" th:value="${st}" th:text="${st}" th:selected="${st == statut}"></option>
+            </select>
+            <select name="entrepriseId" data-submit>
+                <option value="">Toutes les entreprises</option>
+                <option th:each="e : ${entreprises}" th:value="${e.id}" th:text="${e.nom}" th:selected="${e.id == entrepriseId}"></option>
+            </select>
+            <button class="btn btn-primary btn-sm" type="submit">Filtrer</button>
+            <a class="btn btn-secondary btn-sm" th:href="@{/admin/stages}">Réinitialiser</a>
+        </form>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Stage</th>
+                    <th>Étudiant</th>
+                    <th>Entreprise</th>
+                    <th>Encadrant</th>
+                    <th>Statut</th>
+                    <th>Avancement</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(pageData.content)}">
+                    <td colspan="7" class="empty">Aucun stage trouvé</td>
+                </tr>
+                <tr th:each="s : ${pageData.content}">
+                    <td>
+                        <div class="cell-title" th:text="${s.titre}">Titre</div>
+                        <div class="cell-sub" th:text="${#temporals.format(s.dateDebut, 'dd/MM/yyyy') + ' → ' + #temporals.format(s.dateFin, 'dd/MM/yyyy')}">Dates</div>
+                    </td>
+                    <td>
+                        <div class="cell-title" th:text="${s.etudiant.prenom + ' ' + s.etudiant.nom}">Étudiant</div>
+                        <div class="cell-sub" th:text="${s.etudiant.matricule}">MAT</div>
+                    </td>
+                    <td th:text="${s.entreprise.nom}">Entreprise</td>
+                    <td>
+                        <form th:action="@{/admin/stages/{id}/affecter(id=${s.id})}" method="post" class="actions" data-assign>
+                            <select name="enseignantId" class="inline-select" required>
+                                <option value="">-- Choisir --</option>
+                                <option th:each="ens : ${enseignants}" th:value="${ens.id}"
+                                        th:text="${ens.prenom + ' ' + ens.nom}"
+                                        th:selected="${s.enseignant != null and s.enseignant.id == ens.id}"></option>
+                            </select>
+                            <button type="submit" class="btn btn-secondary btn-sm">Affecter</button>
+                        </form>
+                    </td>
+                    <td><span class="badge" th:classappend="'badge-' + ${s.statut}" th:text="${s.statut}">STATUT</span></td>
+                    <td>
+                        <div class="progress-inline">
+                            <div class="progress-bar"><span th:style="'width:' + ${s.avancement} + '%'"></span></div>
+                            <strong th:text="${s.avancement + '%'}">0%</strong>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="actions">
+                            <a class="btn btn-secondary btn-sm" th:href="@{/admin/stages/{id}(id=${s.id})}">Suivi</a>
+                            <a class="btn btn-secondary btn-sm" th:href="@{/admin/stages/edit/{id}(id=${s.id})}">Éditer</a>
+                            <form method="post" class="remove-item" th:action="@{/admin/stages/delete/{id}(id=${s.id})}"><button class="btn btn-danger btn-sm">Supprimer</button></form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <ul class="pagination" th:if="${pageData.totalPages > 1}">
+            <li th:each="p : ${pages}" th:classappend="${p == pageCourante} ? 'active'">
+                <a th:text="${p + 1}"
+                   th:href="@{/admin/stages(page=${p}, motCle=${motCle}, statut=${statut}, entrepriseId=${entrepriseId})}"></a>
+            </li>
+        </ul>
+    </div>
+</div>
+</body>
+</html>

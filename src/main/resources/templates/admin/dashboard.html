@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Tableau de bord Admin</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="page-head overview">
+        <div>
+            <h1>Tableau de bord</h1>
+            <p>Vue d’ensemble des stages et du suivi pédagogique.</p>
+        </div>
+        <a class="btn btn-primary" th:href="@{/admin/stages/form}">+ Nouveau stage</a>
+    </div>
+
+    <div class="kpi-grid">
+        <div class="kpi-card blue">
+            <div class="kpi-label">Total des stages</div>
+            <div class="kpi-value" th:text="${stats.totalStages}">0</div>
+            <div class="kpi-hint"><span th:text="${stats.stagesSansEncadrant}">0</span> sans encadrant</div>
+        </div>
+        <div class="kpi-card teal">
+            <div class="kpi-label">Étudiants</div>
+            <div class="kpi-value" th:text="${stats.totalEtudiants}">0</div>
+            <div class="kpi-hint"><span th:text="${stats.totalEntreprises}">0</span> entreprises partenaires</div>
+        </div>
+        <div class="kpi-card amber">
+            <div class="kpi-label">Enseignants</div>
+            <div class="kpi-value" th:text="${stats.totalEnseignants}">0</div>
+            <div class="kpi-hint"><span th:text="${stats.reunionsPlanifiees}">0</span> réunions planifiées</div>
+        </div>
+        <div class="kpi-card emerald">
+            <div class="kpi-label">Avancement moyen</div>
+            <div class="kpi-value"><span th:text="${stats.avancementMoyen}">0</span>%</div>
+            <div class="kpi-hint"><span th:text="${stats.totalLivrables}">0</span> livrables déposés</div>
+        </div>
+    </div>
+
+    <section data-board="admin" aria-label="Pilotage des stages"></section>
+
+    <div class="grid-2">
+        <div class="card">
+            <div class="card-header"><h2>Répartition par statut</h2></div>
+            <div class="card-body">
+                <table class="stat-table">
+                    <tbody>
+                    <tr th:each="entry : ${stats.stagesParStatut}">
+                        <td><span class="badge" th:classappend="'badge-' + ${entry.key}" th:text="${entry.key}">STATUT</span></td>
+                        <td><meter min="0" th:max="${stats.totalStages > 0 ? stats.totalStages : 1}" th:value="${entry.value}" th:attr="aria-label=${entry.key}"></meter> <strong th:text="${entry.value}">0</strong></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><h2>Stages par entreprise</h2></div>
+            <div class="card-body">
+                <table class="stat-table">
+                    <tbody>
+                    <tr th:each="entry : ${stats.stagesParEntreprise}">
+                        <td th:text="${entry.key}">Entreprise</td>
+                        <td><meter min="0" th:max="${stats.totalStages > 0 ? stats.totalStages : 1}" th:value="${entry.value}" th:attr="aria-label=${entry.key}"></meter> <strong th:text="${entry.value}">0</strong></td>
+                    </tr>
+                    <tr th:if="${#maps.isEmpty(stats.stagesParEntreprise)}">
+                        <td colspan="2" class="empty">Aucune donnée</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><h2>Charge d'encadrement par enseignant</h2></div>
+        <div class="card-body">
+            <table class="stat-table">
+                <tbody>
+                <tr th:each="entry : ${stats.stagesParEnseignant}">
+                    <td th:text="${entry.key}">Enseignant</td>
+                    <td><meter min="0" th:max="${stats.totalStages > 0 ? stats.totalStages : 1}" th:value="${entry.value}" th:attr="aria-label=${entry.key}"></meter> <strong th:text="${entry.value}">0</strong></td>
+                </tr>
+                <tr th:if="${#maps.isEmpty(stats.stagesParEnseignant)}">
+                    <td colspan="2" class="empty">Aucun encadrant affecté</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

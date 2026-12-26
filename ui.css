@@ -1,0 +1,60 @@
+@tailwind utilities;
+[data-board] {display:grid;gap:var(--gap);grid-template-columns:minmax(0,1fr) 25%;min-width:0;container-type:inline-size}
+[data-board] button {font:inherit;cursor:pointer}
+.board-panel,.summary {min-width:0;border:1px solid var(--slate-200);background:white;border-radius:var(--radius);box-shadow:var(--shadow-sm);padding:22px}
+.board-head,[data-board] footer,.board-search,[data-filters] {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.board-head {justify-content:space-between;margin-bottom:18px}
+[data-board] h2 {font-size:19px;font-weight:720;letter-spacing:-.036em}
+[data-board] .board-control {display:inline-flex;align-items:center;gap:6px;font:550 13px var(--font);min-width:0;width:auto;border:1px solid var(--slate-300);padding:10px 12px;border-radius:9px;color:var(--slate-700);background:white}
+.board-head .board-control {border:none;background:var(--slate-50);color:var(--primary)}
+.board-head svg {width:16px;height:16px}
+.board-search input {flex:1}
+[data-board] .board-control:hover {background:#edf7f2}
+[data-filters] {gap:8px 20px;margin:16px 0 0}
+[data-board] .signal {display:flex;align-items:center;gap:6px;background:none;border:0;border-bottom:2px solid transparent;padding:8px 0 10px;color:var(--slate-500);font:600 13px var(--font)}
+.signal strong {order:2;font-size:11px;min-width:19px;border-radius:6px;padding:2px 4px;background:var(--slate-100)}
+[data-board] .signal[aria-pressed=true], [data-board] .signal:hover {color:var(--primary);border-color:var(--primary)}
+.signal[aria-pressed=true] strong {background:var(--primary-soft)}
+[data-board] .dossier {display:grid;grid-template-columns:auto minmax(0,1fr) 16% 137px 10px;gap:14px;align-items:center;text-align:left;color:var(--slate-900);background:white;padding:16px 0;width:100%;border:0;border-top:1px solid var(--slate-200)}
+[data-board] .dossier:hover {background:#f5faf8}
+.dossier-name {display:grid;gap:3px}
+.dossier-name strong {font-weight:700;font-size:14px;overflow-wrap:anywhere}
+.dossier-name span,.due,.completion,[data-board] footer {font-size:12px;color:var(--slate-500)}
+.dossier-name span {overflow-wrap:anywhere}
+.completion {color:var(--slate-800);font-weight:700}
+[data-board] .track {height:6px;background:#e5eeeb;border-radius:20px;overflow:hidden;margin-top:6px}
+[data-board] .track div {height:100%;background:#13917b;border-radius:inherit}
+.due {text-align:right}
+.due b {color:var(--primary);font-size:12px;font-weight:650}
+.due .late {color:#b03b21}
+.chev {font-size:22px;color:#7b938c}
+[data-board] footer {border-top:1px solid var(--slate-200);padding-top:14px}
+[data-board] footer output {margin-right:auto}
+[data-board] footer .board-control {padding:5px 10px}
+.summary {display:flex;flex-direction:column;align-items:center;color:white;justify-content:center;text-align:center;background:#103f38 url('/images/campus.svg') center bottom/100% auto no-repeat;padding:26px 12px 56%;border:0}
+.summary>span {font-size:13px;color:#cce6de}
+.summary h2 {margin-bottom:3px}
+.summary [data-steps] {color:#fff4df;font-weight:600}
+[data-board] .ring {display:grid;place-items:center;width:min(145px,80%);aspect-ratio:1;border-radius:50%;flex:none;margin:22px 0}
+[data-board] .ring strong {background:#103f38;border-radius:50%;width:84%;height:84%;display:grid;place-items:center;font-size:clamp(21px,2.2vw,34px);letter-spacing:-.04em}
+@media(max-width:780px) {
+    [data-board] {grid-template-columns:minmax(0,1fr)}
+    .board-panel {padding:16px}
+    .summary {display:grid;grid-template-columns:auto 1fr;justify-items:start;align-items:center;padding:20px 16px;gap:2px 16px;text-align:left;background-image:none}
+    [data-board] .ring {grid-area:1/1/4/2;width:92px;margin:0}
+    [data-board] .dossier {grid-template-columns:auto minmax(0,1fr) 126px;gap:10px}
+    .dossier-name {grid-column:2/4}
+    .completion {grid-column:2}
+    .chev {display:none}
+    .board-head {gap:8px}
+    [data-board] h2 {font-size:17px}
+    .board-head .board-control {font-size:12px;padding:7px}
+    .board-search input {flex:1 1 160px}
+    .board-search select {flex:auto}
+    [data-filters] {gap:0 12px}
+    [data-board] .signal {font-size:12px}
+}
+@media print {
+    [data-board] .board-control {display:none}
+    .summary,.summary>span,.summary [data-steps] {color:black}
+}

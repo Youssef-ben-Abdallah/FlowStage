@@ -1,0 +1,9 @@
+<section xmlns:th="http://www.thymeleaf.org" th:fragment="bilans" class="bilans">
+  <div><span>Déclaré par l’étudiant <strong th:text="${stage.avancement + ' %'}"></strong></span>
+  <span>Étapes validées <strong th:text="${stage.progressionValidee + ' %'}"></strong></span></div>
+  <details th:if="${!stage.bilans.empty}">
+    <summary th:text="|Historique des bilans (${#lists.size(stage.bilans)})|"></summary>
+    <ol><li th:each="b : ${stage.bilans}"><time th:text="${#temporals.format(b.dateBilan,'dd/MM/yyyy · HH:mm')}"></time>
+    <strong th:text="${b.pourcentage + ' %'}"></strong> <span th:text="${b.commentaire}"></span></li></ol>
+  </details>
+</section>

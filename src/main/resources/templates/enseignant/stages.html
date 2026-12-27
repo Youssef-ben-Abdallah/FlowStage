@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Mes encadrements</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="page-head">
+        <div>
+            <h1>Mes encadrements</h1>
+            <p>Suivi des stages qui vous sont affectés.</p>
+        </div>
+    </div>
+
+    <section data-board="enseignant" aria-label="Pilotage des stages"></section>
+
+    <div class="card" th:if="${#lists.isEmpty(stages)}">
+        <div class="empty">Aucun stage ne vous est encore affecté.</div>
+    </div>
+
+    <div class="grid-2" th:unless="${#lists.isEmpty(stages)}">
+        <div class="card" th:each="s : ${stages}">
+            <div class="card-header">
+                <h2 th:text="${s.titre}">Titre</h2>
+                <span class="badge" th:classappend="'badge-' + ${s.statut}" th:text="${s.statut}">STATUT</span>
+            </div>
+            <div class="card-body">
+                <p class="cell-sub" th:text="${s.description}" style="margin-bottom:10px;"></p>
+                <div class="item-meta" style="margin-bottom:12px;">
+                    <span><strong>Étudiant :</strong> <span th:text="${s.etudiant.prenom + ' ' + s.etudiant.nom}"></span></span>
+                    <span><strong>Entreprise :</strong> <span th:text="${s.entreprise.nom}"></span></span>
+                    <span th:text="${#temporals.format(s.dateDebut, 'dd/MM/yyyy') + ' → ' + #temporals.format(s.dateFin, 'dd/MM/yyyy')}"></span>
+                </div>
+                <div class="progress-inline" style="margin-bottom:14px;">
+                    <div class="progress-bar"><span th:style="'width:' + ${s.avancement} + '%'"></span></div>
+                    <strong th:text="${s.avancement + '%'}">0%</strong>
+                </div>
+                <a class="btn btn-primary btn-sm" th:href="@{/enseignant/stages/{id}(id=${s.id})}">Gérer le suivi</a>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

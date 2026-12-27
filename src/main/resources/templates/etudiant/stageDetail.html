@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Suivi de mon stage</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="page-head">
+        <div>
+            <h1>Suivi de mon stage</h1>
+            <p th:text="${stage.entreprise.nom}">Entreprise</p>
+        </div>
+        <a class="btn btn-secondary" th:href="@{/etudiant/stages}">← Retour</a>
+    </div>
+
+    <div class="hero">
+        <div>
+            <span class="badge" th:classappend="'badge-' + ${stage.statut}" th:text="${stage.statut}">STATUT</span>
+            <h2 style="margin-top:8px;" th:text="${stage.titre}">Titre</h2>
+            <p th:text="${stage.description}"></p>
+            <p th:if="${!#strings.isEmpty(stage.dernierRapportAvancement)}">
+                <strong>Dernier bilan · </strong><span th:text="${stage.dernierRapportAvancement}"></span>
+            </p>
+            <div class="hero-meta">
+                <span>Encadrant : <strong th:text="${stage.enseignant != null ? stage.enseignant.prenom + ' ' + stage.enseignant.nom : 'Non affecté'}"></strong></span>
+                <span>Tuteur : <strong th:text="${stage.entreprise.tuteurEntreprise ?: '—'}"></strong></span>
+                <span th:text="${#temporals.format(stage.dateDebut, 'dd/MM/yyyy') + ' → ' + #temporals.format(stage.dateFin, 'dd/MM/yyyy')}"></span>
+            </div>
+        </div>
+        <div style="min-width:160px;text-align:right;">
+            <div style="font-size:32px;font-weight:800;" th:text="${stage.avancement + '%'}">0%</div>
+            <div class="progress-bar" style="background:rgba(255,255,255,0.2);margin-top:6px;">
+                <span th:style="'width:' + ${stage.avancement} + '%'"></span>
+            </div>
+        </div>
+    </div>
+    <section th:replace="~{progression :: bilans}"></section>
+
+
+    <div class="student-actions grid-2">
+        <!-- DÉCLARER AVANCEMENT -->
+        <div class="card">
+            <div class="card-header"><h2>Déclarer mon avancement</h2></div>
+            <div class="card-body">
+                <form th:action="@{/etudiant/stages/{sid}/avancement(sid=${stage.id})}" method="post">
+                    <div class="form-group">
+                        <label>Progression (0 à 100%)</label>
+                        <input type="number" name="pourcentage" min="0" max="100" th:value="${stage.avancement}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Résumé des travaux réalisés</label>
+                        <textarea name="commentaire" th:text="${stage.dernierRapportAvancement}"></textarea>
+                    </div>
+                    <button class="btn btn-primary" type="submit">Enregistrer l'avancement</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- DÉPOSER LIVRABLE -->
+        <div class="card">
+            <div class="card-header"><h2>Déposer un livrable</h2></div>
+            <div class="card-body">
+                <form th:action="@{/etudiant/stages/{sid}/livrables(sid=${stage.id})}" method="post">
+                    <div class="form-row">
+                        <div class="form-group"><label>Titre *</label><input type="text" name="titre" required></div>
+                        <div class="form-group">
+                            <label>Type</label>
+                            <select name="type">
+                                <option th:each="t : ${typesLivrable}" th:value="${t}" th:text="${t}"></option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group"><label>Lien / URL *</label><input type="url" name="urlOuLien" required placeholder="https://github.com/..."></div>
+                    <div class="form-group"><label>Description</label><textarea name="description"></textarea></div>
+                    <button class="btn btn-primary" type="submit">+ Déposer</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <div class="card">
+            <div class="card-header"><h2>Mes livrables (<span th:text="${#lists.size(livrables)}">0</span>)</h2></div>
+            <div class="card-body">
+                <div class="empty" th:if="${#lists.isEmpty(livrables)}">Aucun livrable déposé</div>
+                <div class="item-list" th:unless="${#lists.isEmpty(livrables)}">
+                    <div class="item-card" th:each="l : ${livrables}">
+                        <div>
+                            <strong th:text="${l.titre}"></strong>
+                            <div class="cell-sub" th:text="${l.description}"></div>
+                            <div class="item-meta">
+                                <span class="badge badge-neutral" th:text="${l.type}"></span>
+                                <a class="link-ext" th:if="${l.lienValide}" rel="noopener noreferrer" th:href="${l.urlOuLien}" target="_blank">Ouvrir ↗</a>
+                            </div>
+                        </div>
+                        <form method="post" class="remove-item" th:action="@{/etudiant/stages/{sid}/livrables/{lid}/delete(sid=${stage.id},lid=${l.id})}"><button class="btn btn-danger btn-sm">Supprimer</button></form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><h2>Observations de mon encadrant (<span th:text="${#lists.size(observations)}">0</span>)</h2></div>
+            <div class="card-body">
+                <div class="empty" th:if="${#lists.isEmpty(observations)}">Aucune observation reçue</div>
+                <div class="item-list" th:unless="${#lists.isEmpty(observations)}">
+                    <div class="item-card" th:each="o : ${observations}">
+                        <div>
+                            <strong th:text="${o.auteur != null ? o.auteur.prenom + ' ' + o.auteur.nom : 'Encadrant'}"></strong>
+                            <div class="cell-sub" th:text="${o.contenu}"></div>
+                            <div class="cell-sub" th:if="${o.recommandations}">
+                                <strong>Recommandations :</strong> <span th:text="${o.recommandations}"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="grid-2">
+        <section class="card">
+            <div class="card-header"><h2>Mes étapes</h2></div>
+            <div class="card-body item-list">
+                <p class="empty" th:if="${#lists.isEmpty(etapes)}">Aucune étape prévue</p>
+                <article class="item-card" th:each="e : ${etapes}">
+                    <div>
+                        <strong th:text="${e.titre}"></strong>
+                        <p class="cell-sub" th:text="${e.description}"></p>
+                        <time th:if="${e.dateEcheance != null}" th:text="${#temporals.format(e.dateEcheance, 'dd/MM/yyyy')}"></time>
+                    </div>
+                    <span class="badge" th:classappend="${e.validee ? 'badge-VALIDE' : 'badge-EN_ATTENTE'}"
+                          th:text="${e.validee ? 'Validée' : 'À valider'}"></span>
+                </article>
+            </div>
+        </section>
+        <section class="card">
+            <div class="card-header"><h2>Mes réunions</h2></div>
+            <div class="card-body item-list">
+                <p class="empty" th:if="${#lists.isEmpty(reunions)}">Aucune réunion prévue</p>
+                <article class="item-card" th:each="r : ${reunions}">
+                    <div>
+                        <strong th:text="${r.ordreDuJour}"></strong>
+                        <p th:text="${#temporals.format(r.dateReunion, 'dd/MM/yyyy HH:mm')}"></p>
+                        <p class="cell-sub" th:text="${r.lieuOuLien}"></p>
+                        <p th:text="${r.compteRendu}"></p>
+                        <span class="badge" th:text="${r.statut}"></span>
+                        <button type="button" class="btn btn-secondary btn-sm" th:if="${r.statut.name() == 'PLANIFIEE'}"
+                                th:attr="data-meeting=${r.id},data-date=${r.dateReunion},data-topic=${r.ordreDuJour},data-place=${r.lieuOuLien}">
+                            Ajouter au calendrier
+                        </button>
+                    </div>
+                </article>
+            </div>
+        </section>
+    </div>
+</div>
+</body>
+</html>

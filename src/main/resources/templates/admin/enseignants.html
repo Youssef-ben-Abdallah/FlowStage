@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Enseignants</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="page-head">
+        <div>
+            <h1>Gestion des enseignants</h1>
+            <p>Liste paginée et recherche par nom, matricule ou spécialité.</p>
+        </div>
+        <a class="btn btn-primary" th:href="@{/admin/enseignants/form}">+ Nouvel enseignant</a>
+    </div>
+
+    <div class="card">
+        <form class="filter-bar" th:action="@{/admin/enseignants}" method="get">
+            <input type="text" name="motCle" placeholder="Rechercher un enseignant..." th:value="${motCle}">
+            <button class="btn btn-primary btn-sm" type="submit">Chercher</button>
+            <a class="btn btn-secondary btn-sm" th:href="@{/admin/enseignants}">Réinitialiser</a>
+        </form>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr><th>Matricule</th><th>Nom complet</th><th>Email</th><th>Grade / Spécialité</th><th>Compte</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(pageData.content)}">
+                    <td colspan="6" class="empty">Aucun enseignant trouvé</td>
+                </tr>
+                <tr th:each="e : ${pageData.content}">
+                    <td><span class="badge badge-neutral" th:text="${e.matricule}"></span></td>
+                    <td class="cell-title" th:text="${e.prenom + ' ' + e.nom}"></td>
+                    <td th:text="${e.email}"></td>
+                    <td th:text="${(e.grade ?: '—') + ' • ' + (e.specialite ?: '—')}"></td>
+                    <td><code th:if="${e.user != null}" th:text="${e.user.username}"></code><span th:if="${e.user == null}">—</span></td>
+                    <td class="actions">
+                        <a class="btn btn-secondary btn-sm" th:href="@{/admin/enseignants/edit/{id}(id=${e.id})}">Éditer</a>
+                        <form method="post" class="remove-item" th:action="@{/admin/enseignants/delete/{id}(id=${e.id})}"><button class="btn btn-danger btn-sm">Supprimer</button></form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <ul class="pagination" th:if="${pageData.totalPages > 1}">
+            <li th:each="p : ${pages}" th:classappend="${p == pageCourante} ? 'active'">
+                <a th:text="${p + 1}" th:href="@{/admin/enseignants(page=${p}, motCle=${motCle})}"></a>
+            </li>
+        </ul>
+    </div>
+</div>
+</body>
+</html>

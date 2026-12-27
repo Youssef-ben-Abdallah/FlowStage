@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Fiche stage</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="card form-card">
+        <div class="card-header">
+            <h2 th:text="${stage.id == null ? 'Créer un nouveau stage' : 'Modifier le stage'}">Stage</h2>
+            <a class="btn btn-secondary btn-sm" th:href="@{/admin/stages}">← Retour</a>
+        </div>
+        <div class="card-body">
+            <form th:action="@{/admin/stages/save}" method="post" th:object="${stage}">
+                <input type="hidden" th:field="*{id}">
+                <input type="hidden" th:field="*{version}">
+
+                <div class="form-group">
+                    <label>Titre du stage *</label>
+                    <input type="text" th:field="*{titre}" required>
+                    <span class="field-error" th:errors="*{titre}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea th:field="*{description}"></textarea>
+                    <span class="field-error" th:errors="*{description}"></span>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Date de début *</label>
+                        <input type="date" th:field="*{dateDebut}" required>
+                        <span class="field-error" th:errors="*{dateDebut}"></span>
+                    </div>
+                    <div class="form-group">
+                        <label>Date de fin *</label>
+                        <input type="date" th:field="*{dateFin}" required>
+                        <span class="field-error" th:errors="*{dateFin}"></span>
+                    </div>
+                </div>
+
+                <div class="form-group" th:if="${stage.id == null}">
+                    <label>Étudiant stagiaire *</label>
+                    <select name="etudiantId" required>
+                        <option value="">-- Sélectionner un étudiant --</option>
+                        <option th:each="e : ${etudiants}" th:value="${e.id}"
+                                th:text="${e.prenom + ' ' + e.nom + ' (' + e.matricule + ')'}"></option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Entreprise d'accueil *</label>
+                        <select name="entrepriseId" required>
+                            <option th:each="ent : ${entreprises}" th:value="${ent.id}"
+                                    th:text="${ent.nom}"
+                                    th:selected="${stage.entreprise != null and stage.entreprise.id == ent.id}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Enseignant encadrant</label>
+                        <select name="enseignantId">
+                            <option value="">-- Non affecté --</option>
+                            <option th:each="ens : ${enseignants}" th:value="${ens.id}"
+                                    th:text="${ens.prenom + ' ' + ens.nom}"
+                                    th:selected="${stage.enseignant != null and stage.enseignant.id == ens.id}"></option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Statut</label>
+                    <select th:field="*{statut}">
+                        <option th:each="st : ${statuts}" th:value="${st}" th:text="${st}"></option>
+                    </select>
+                </div>
+
+                <div class="actions" style="justify-content:flex-end;margin-top:16px;">
+                    <a class="btn btn-secondary" th:href="@{/admin/stages}">Annuler</a>
+                    <button class="btn btn-primary" type="submit">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

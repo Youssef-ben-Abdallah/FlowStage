@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Mon stage</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="page-head">
+        <div>
+            <h1>Mon stage</h1>
+            <p>Consultez vos informations, déclarez votre avancement et déposez vos livrables.</p>
+        </div>
+    </div>
+
+    <section data-board="etudiant" aria-label="Pilotage des stages"></section>
+
+    <div class="card" th:if="${#lists.isEmpty(stages)}">
+        <div class="empty">Aucun stage n'est encore enregistré pour votre compte.</div>
+    </div>
+
+    <div class="grid-2" th:unless="${#lists.isEmpty(stages)}">
+        <div class="card" th:each="s : ${stages}">
+            <div class="card-header">
+                <h2 th:text="${s.titre}">Titre</h2>
+                <span class="badge" th:classappend="'badge-' + ${s.statut}" th:text="${s.statut}">STATUT</span>
+            </div>
+            <div class="card-body">
+                <p class="cell-sub" th:text="${s.description}" style="margin-bottom:10px;"></p>
+                <div class="item-meta" style="margin-bottom:12px;">
+                    <span><strong>Entreprise :</strong> <span th:text="${s.entreprise.nom}"></span></span>
+                    <span><strong>Encadrant :</strong> <span th:text="${s.enseignant != null ? s.enseignant.prenom + ' ' + s.enseignant.nom : 'Non affecté'}"></span></span>
+                    <span th:text="${#temporals.format(s.dateDebut, 'dd/MM/yyyy') + ' → ' + #temporals.format(s.dateFin, 'dd/MM/yyyy')}"></span>
+                </div>
+                <div class="progress-inline" style="margin-bottom:14px;">
+                    <div class="progress-bar"><span th:style="'width:' + ${s.avancement} + '%'"></span></div>
+                    <strong th:text="${s.avancement + '%'}">0%</strong>
+                </div>
+                <a class="btn btn-primary btn-sm" th:href="@{/etudiant/stages/{id}(id=${s.id})}">Ouvrir mon espace de suivi</a>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

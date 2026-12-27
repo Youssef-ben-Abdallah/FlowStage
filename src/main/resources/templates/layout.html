@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title layout:title-pattern="$CONTENT_TITLE — IIT Stages">IIT Stages (SSR)</title>
+    <link rel="stylesheet" th:href="@{/css/ssr-styles.css}">
+<link rel="stylesheet" href="/css/portal.css">
+    <script defer src="/js/workspace.js"></script>
+    <script defer src="/js/portal.js"></script>
+    <link rel="icon" href="/images/iit.svg">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <meta name="csrf" th:content="${_csrf.token}">
+    <script defer src="/js/suivi.js"></script>
+    <script defer src="/js/dashboard.js"></script>
+</head>
+<body>
+<a href="#contenu" class="skip">Aller au contenu</a>
+<div class="app-shell">
+<aside class="sidebar" id="rail">
+    <a class="brand" href="/accueil"><img src="/images/iit.svg" width="42" height="42" alt="">
+            <span>IIT Stages<small>Portail universitaire</small></span></a>
+    <span class="nav-heading">Mon espace</span>
+    <nav class="nav-links" th:if="${currentRole == 'ADMIN'}">
+        <a class="nav-link" th:classappend="${activeNav == 'dashboard'} ? 'active'" th:href="@{/admin/dashboard}">Tableau de bord</a>
+        <a class="nav-link" th:classappend="${activeNav == 'stages'} ? 'active'" th:href="@{/admin/stages}">Stages et affectations</a>
+        <a class="nav-link" th:classappend="${activeNav == 'etudiants'} ? 'active'" th:href="@{/admin/etudiants}">Étudiants</a>
+        <a class="nav-link" th:classappend="${activeNav == 'enseignants'} ? 'active'" th:href="@{/admin/enseignants}">Enseignants</a>
+        <a class="nav-link" th:classappend="${activeNav == 'entreprises'} ? 'active'" th:href="@{/admin/entreprises}">Entreprises</a>
+    </nav>
+
+    <nav class="nav-links" th:if="${currentRole == 'ENSEIGNANT'}">
+        <a class="nav-link" th:classappend="${activeNav == 'ens-stages'} ? 'active'" th:href="@{/enseignant/stages}">Mes encadrements</a>
+        <a class="nav-link" th:classappend="${activeNav == 'ens-etudiants'} ? 'active'" th:href="@{/enseignant/etudiants}">Étudiants affectés</a>
+        <a class="nav-link" th:classappend="${activeNav == 'ens-reunions'} ? 'active'" th:href="@{/enseignant/reunions}">Réunions</a>
+    </nav>
+
+    <nav class="nav-links" th:if="${currentRole == 'ETUDIANT'}">
+        <a class="nav-link" th:classappend="${activeNav == 'etu-stages'} ? 'active'" th:href="@{/etudiant/stages}">Mon stage</a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <form th:if="${demo}" th:action="@{/logout}" method="post">
+                <button class="other" type="submit">Changer de rôle</button>
+            </form>
+        <div class="user-card" th:if="${currentUsername != null}">
+            <div class="avatar"></div>
+            <div class="user-meta">
+                <div class="user-name" th:text="${currentFullName}"></div>
+                <div class="role-pill" th:text="${currentRole == 'ADMIN' ? 'Administrateur' : (currentRole == 'ENSEIGNANT' ? 'Enseignant' : 'Étudiant')}"></div>
+            </div>
+            <form class="logout-form" th:action="@{/logout}" method="post">
+                <button type="submit" aria-label="Déconnexion" title="Déconnexion">↪</button>
+            </form>
+        </div>
+    </div>
+</aside>
+<div class="main-area">
+        <div class="context-bar">
+            <button class="menu-toggle" aria-expanded="false" aria-controls="rail" type="button">Menu</button>
+            <span class="period">Année universitaire <strong>2026 / 2027</strong></span>
+            <time class="today"></time>
+        </div>
+<main class="container" id="contenu">
+    <div th:if="${successMsg}" role="status" class="alert alert-success" th:text="${successMsg}"></div>
+    <div th:if="${errorMsg}" role="alert" class="alert alert-danger" th:text="${errorMsg}"></div>
+
+    <section layout:fragment="content"></section>
+</main>
+
+</div>
+</div>
+</body>
+</html>

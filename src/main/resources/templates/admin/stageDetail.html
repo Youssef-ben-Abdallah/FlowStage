@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Suivi du stage</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="page-head">
+        <div>
+            <h1>Suivi détaillé du stage</h1>
+            <p th:text="${stage.entreprise.nom}">Entreprise</p>
+        </div>
+        <a class="btn btn-secondary" th:href="@{/admin/stages}">← Retour aux stages</a>
+    </div>
+
+    <div class="hero">
+        <div>
+            <span class="badge" th:classappend="'badge-' + ${stage.statut}" th:text="${stage.statut}">STATUT</span>
+            <h2 style="margin-top:8px;" th:text="${stage.titre}">Titre</h2>
+            <p th:text="${stage.description}">Description</p>
+            <p th:if="${!#strings.isEmpty(stage.dernierRapportAvancement)}">
+                <strong>Dernier bilan · </strong><span th:text="${stage.dernierRapportAvancement}"></span>
+            </p>
+            <div class="hero-meta">
+                <span>Étudiant : <strong th:text="${stage.etudiant.prenom + ' ' + stage.etudiant.nom}"></strong></span>
+                <span>Encadrant : <strong th:text="${stage.enseignant != null ? stage.enseignant.prenom + ' ' + stage.enseignant.nom : 'Non affecté'}"></strong></span>
+                <span th:text="${#temporals.format(stage.dateDebut, 'dd/MM/yyyy') + ' → ' + #temporals.format(stage.dateFin, 'dd/MM/yyyy')}"></span>
+            </div>
+        </div>
+        <div style="min-width:150px;text-align:right;">
+            <div style="font-size:32px;font-weight:800;" th:text="${stage.avancement + '%'}">0%</div>
+            <div class="progress-bar" style="background:rgba(255,255,255,0.2);margin-top:6px;">
+                <span th:style="'width:' + ${stage.avancement} + '%'"></span>
+            </div>
+        </div>
+    </div>
+    <section th:replace="~{progression :: bilans}"></section>
+
+
+    <div class="grid-2">
+        <div class="card">
+            <div class="card-header"><h2>Étapes (<span th:text="${#lists.size(etapes)}">0</span>)</h2></div>
+            <div class="card-body">
+                <div class="empty" th:if="${#lists.isEmpty(etapes)}">Aucune étape définie</div>
+                <div class="item-list" th:unless="${#lists.isEmpty(etapes)}">
+                    <div class="item-card" th:each="et : ${etapes}" th:classappend="${et.validee} ? 'done'">
+                        <div>
+                            <strong th:text="${'#' + et.ordre + ' — ' + et.titre}"></strong>
+                            <div class="cell-sub" th:text="${et.description}"></div>
+                            <div class="item-meta">
+                                <span th:if="${et.dateEcheance}" th:text="${'Échéance · ' + #temporals.format(et.dateEcheance, 'dd/MM/yyyy')}"></span>
+                                <span class="badge badge-VALIDE" th:if="${et.validee}">Validée</span>
+                                <span class="badge badge-EN_ATTENTE" th:unless="${et.validee}">En attente</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><h2>Livrables (<span th:text="${#lists.size(livrables)}">0</span>)</h2></div>
+            <div class="card-body">
+                <div class="empty" th:if="${#lists.isEmpty(livrables)}">Aucun livrable déposé</div>
+                <div class="item-list" th:unless="${#lists.isEmpty(livrables)}">
+                    <div class="item-card" th:each="l : ${livrables}">
+                        <div>
+                            <strong th:text="${l.titre}"></strong>
+                            <div class="cell-sub" th:text="${l.description}"></div>
+                            <div class="item-meta">
+                                <span class="badge badge-neutral" th:text="${l.type}"></span>
+                                <a class="link-ext" th:if="${l.lienValide}" rel="noopener noreferrer" th:href="${l.urlOuLien}" target="_blank">Ouvrir ↗</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <div class="card">
+            <div class="card-header"><h2>Réunions (<span th:text="${#lists.size(reunions)}">0</span>)</h2></div>
+            <div class="card-body">
+                <div class="empty" th:if="${#lists.isEmpty(reunions)}">Aucune réunion</div>
+                <div class="item-list" th:unless="${#lists.isEmpty(reunions)}">
+                    <div class="item-card" th:each="r : ${reunions}">
+                        <div>
+                            <strong th:text="${r.ordreDuJour}"></strong>
+                            <div class="cell-sub" th:text="${r.compteRendu ?: 'Compte rendu non renseigné'}"></div>
+                            <div class="item-meta">
+                                <span class="badge" th:classappend="'badge-' + ${r.statut}" th:text="${r.statut}"></span>
+                                <span th:text="${#temporals.format(r.dateReunion, 'dd/MM/yyyy HH:mm')}"></span>
+                                <span th:text="${r.lieuOuLien}"></span>
+                                <button type="button" class="btn btn-secondary btn-sm" th:if="${r.statut.name() == 'PLANIFIEE'}"
+                                        th:attr="data-meeting=${r.id},data-date=${r.dateReunion},data-topic=${r.ordreDuJour},data-place=${r.lieuOuLien}">
+                                    Ajouter au calendrier
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><h2>Observations (<span th:text="${#lists.size(observations)}">0</span>)</h2></div>
+            <div class="card-body">
+                <div class="empty" th:if="${#lists.isEmpty(observations)}">Aucune observation</div>
+                <div class="item-list" th:unless="${#lists.isEmpty(observations)}">
+                    <div class="item-card" th:each="o : ${observations}">
+                        <div>
+                            <strong th:text="${o.auteur != null ? o.auteur.prenom + ' ' + o.auteur.nom : 'Encadrant'}"></strong>
+                            <div class="cell-sub" th:text="${o.contenu}"></div>
+                            <div class="cell-sub" th:if="${o.recommandations}">
+                                <strong>Recommandations :</strong> <span th:text="${o.recommandations}"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
